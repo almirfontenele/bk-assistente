@@ -1,0 +1,192 @@
+# Google Cloud Build Configuration
+# Este arquivo define o pipeline de CI/CD automático
+
+steps:
+  # Step 1: Build da imagem Docker
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-image'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:latest'
+      - '-f'
+      - 'Dockerfile'
+      - '.'
+    env:
+      - 'DOCKER_BUILDKIT=1'
+
+  # Step 2: Push para Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-image'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+    depends_on:
+      - 'build-image'
+
+  # Step 3: Rodar testes unitários
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'run-tests'
+    args:
+      - 'run'
+      - '--rm'
+      - '-e'
+      - 'CI=true'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+      - 'npm'
+      - 'test'
+      - '--'
+      - '--coverage'
+    depends_on:
+      - 'build-image'
+
+  # Step 4: Scan de segurança (Trivy)
+  - name: 'aquasec/trivy'
+    id: 'security-scan'
+    args:
+      - 'image'
+      - '--severity'
+      - 'HIGH,CRITICAL'
+      - '--exit-code'
+      - '1'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+    depends_on:
+      - 'push-image'
+
+  # Step 5: Deploy para Cloud Run (DEV)
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    id: 'deploy-dev'
+    args:
+      - 'run'
+      - '--filename=infrastructure/cloud-run/'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+      - '--location=${_REGION}'
+      - '--output=output'
+    env:
+      - 'CLOUDSDK_COMPUTE_REGION=${_REGION}'
+    only:
+      - 'develop'
+    depends_on:
+      - 'security-scan'
+
+  # Step 6: Deploy para Cloud Run (STAGING/PROD via aprovação)
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    id: 'deploy-prod'
+    args:
+      - 'run'
+      - '--filename=infrastructure/cloud-run/'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+      - '--location=${_REGION}'
+      - '--output=output'
+    env:
+      - 'CLOUDSDK_COMPUTE_REGION=${_REGION}'
+    only:
+      - 'main'
+    depends_on:
+      - 'security-scan'
+    waitFor:
+      - 'manual-approval'
+
+  # Step 7: Health check pós-deploy
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    id: 'health-check'
+    args:
+      - 'run'
+      - '--filename=infrastructure/monitoring/'
+      - '--location=${_REGION}'
+    depends_on:
+      - 'deploy-dev'
+      - 'deploy-prod'
+
+  # Step 8: Notificar sucesso (Slack - opcional)
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'notify-success'
+    args:
+      - 'run'
+      - '--rm'
+      - '-e'
+      - 'SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL}'
+      - 'curlimages/curl'
+      - '-X'
+      - 'POST'
+      - '${_SLACK_WEBHOOK_URL}'
+      - '-H'
+      - 'Content-Type: application/json'
+      - '-d'
+      - |
+        {
+          "text": "✅ Build bem-sucedido",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*Build Deployment* ✅\n*Repository:* bk-assistente\n*Commit:* ${SHORT_SHA}\n*Branch:* ${BRANCH_NAME}\n*Image:* ${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}"
+              }
+            }
+          ]
+        }
+    depends_on:
+      - 'health-check'
+    env:
+      - 'SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL}'
+
+  # Step 9: Notificar erro (Slack)
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'notify-failure'
+    args:
+      - 'run'
+      - '--rm'
+      - '-e'
+      - 'SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL}'
+      - 'curlimages/curl'
+      - '-X'
+      - 'POST'
+      - '${_SLACK_WEBHOOK_URL}'
+      - '-H'
+      - 'Content-Type: application/json'
+      - '-d'
+      - |
+        {
+          "text": "❌ Build falhou",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "*Build Failed* ❌\n*Repository:* bk-assistente\n*Commit:* ${SHORT_SHA}\n*Branch:* ${BRANCH_NAME}\n*Log:* https://console.cloud.google.com/cloud-build/builds/${BUILD_ID}"
+              }
+            }
+          ]
+        }
+    onFailure:
+      - 'continue'
+    env:
+      - 'SLACK_WEBHOOK_URL=${_SLACK_WEBHOOK_URL}'
+
+# Imagens a serem pushadas para Artifact Registry
+images:
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:${SHORT_SHA}'
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/assistente-registry/api:latest'
+
+# Substituições de variáveis
+substitutions:
+  _REGION: 'us-central1'
+  _SLACK_WEBHOOK_URL: '' # Configurar via Cloud Build trigger
+
+# Opções de build
+options:
+  machineType: 'N1_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
+  substitution_option: 'ALLOW_LOOSE'
+
+# Timeout
+timeout: '3600s'
+
+# Arquivo de configuração para approval (manual step)
+# Criar um arquivo em .cloud-build/approval.yaml se necessário para main branch
+
+onFailure:
+  - 'NOTIFY' # Notificar no Cloud Build UI

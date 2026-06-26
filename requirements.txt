@@ -1,0 +1,33 @@
+
+# Web framework
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+
+# AI / Claude SDK – pinned to the current stable major to receive security and
+# bug-fix releases without manual intervention.  Bump the upper bound to 2.0.0
+# when the next major is released and tested.
+anthropic>=0.28.0,<1.0.0
+
+# Firebase / GCP
+firebase-admin>=6.5.0
+google-cloud-storage>=2.17.0
+google-cloud-firestore>=2.16.0
+
+# Data validation
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+email-validator>=2.1.0
+
+# Environment
+python-dotenv>=1.0.1
+
+# HTTP client (for tests / FastAPI TestClient)
+httpx>=0.27.0
+
+# Testing
+pytest>=8.2.0
+pytest-asyncio>=0.23.0
+pytest-mock>=3.14.0
+
+# Type stubs (dev)
+types-requests>=2.31.0

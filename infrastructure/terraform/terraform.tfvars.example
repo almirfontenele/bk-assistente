@@ -1,0 +1,57 @@
+# Exemplo de arquivo terraform.tfvars
+# COPIE para terraform.tfvars e preencha com seus valores
+# NÃO COMMITE terraform.tfvars no git!
+
+project_id = "seu-projeto-gcp"
+region     = "us-central1"
+environment = "dev"
+
+# Docker image a ser deployada
+api_image = "us-central1-docker.pkg.dev/seu-projeto-gcp/assistente-registry/api:latest"
+
+# Configurações de recurso
+cloud_run_min_instances = 2
+cloud_run_max_instances = 100
+cloud_run_cpu           = "2"
+cloud_run_memory        = "1Gi"
+
+# Redis
+redis_memory_gb = 2
+redis_version   = "7.0"
+
+# Cloud SQL (opcional)
+enable_cloud_sql = false
+cloud_sql_tier   = "db-custom-2-8192"
+
+# Firestore
+firestore_location = "us-central1"
+
+# Backups
+enable_backup           = true
+backup_retention_days   = 30
+
+# Monitoramento
+enable_monitoring     = true
+log_retention_days    = 30
+notification_email    = "" # deixar vazio para não configurar alertas por email
+
+# Labels
+labels = {
+  project     = "bv-assistente"
+  team        = "engineering"
+  environment = "dev"
+  managed_by  = "terraform"
+}
+
+# SECRETS - Preencher com valores reais
+# ⚠️ Estes valores devem ser mantidos seguros!
+# Você pode usar variables de ambiente do Terraform:
+#   export TF_VAR_secrets='{"jira_oauth_client_id":"xxx","jira_oauth_client_secret":"yyy",...}'
+# Ou preencher interativamente ao rodar: terraform apply
+
+secrets = {
+  jira_oauth_client_id     = "PREENCHER_COM_VALOR_REAL"
+  jira_oauth_client_secret = "PREENCHER_COM_VALOR_REAL"
+  confluence_api_token     = "PREENCHER_COM_VALOR_REAL"
+  github_token             = "PREENCHER_COM_VALOR_REAL"
+}
