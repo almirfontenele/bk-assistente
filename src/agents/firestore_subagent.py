@@ -1,6 +1,6 @@
 """Firestore sub-agent.
 
-:class:`FirestoreSubagent` wraps Claude tool-use to perform CRUD and query
+:class:`FirestoreSubagent` wraps Gemini tool-use to perform CRUD and query
 operations against *any* Firestore collection.  It delegates actual database
 calls to :class:`~src.services.firestore_service.FirestoreService`.
 """
@@ -11,9 +11,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
-from anthropic import Anthropic
-
-from src.config.claude import MODEL, MAX_TOKENS, TEMPERATURE
+from src.config.gemini import GeminiClient, MODEL, MAX_TOKENS, TEMPERATURE
 from src.services.firestore_service import FirestoreService
 from src.tools.firestore_tools import FIRESTORE_TOOLS
 
@@ -38,12 +36,12 @@ MAX_TOOL_ITERATIONS = 10
 
 
 class FirestoreSubagent:
-    """Claude-powered sub-agent that executes Firestore operations via tool-use.
+    """Gemini-powered sub-agent that executes Firestore operations via tool-use.
 
     Parameters
     ----------
     client:
-        Anthropic client instance.  Injected in tests to avoid real API calls.
+        Gemini client instance.  Injected in tests to avoid real API calls.
     service:
         :class:`~src.services.firestore_service.FirestoreService` instance.
         Injected in tests to avoid real Firestore calls.
@@ -51,12 +49,12 @@ class FirestoreSubagent:
 
     def __init__(
         self,
-        client: Optional[Anthropic] = None,
+        client: Optional[GeminiClient] = None,
         service: Optional[FirestoreService] = None,
     ) -> None:
-        from src.config.claude import client as default_client
+        from src.config.gemini import client as default_client
 
-        self._client: Anthropic = client or default_client
+        self._client: GeminiClient = client or default_client
         self._service: FirestoreService = service or FirestoreService()
 
     # ------------------------------------------------------------------

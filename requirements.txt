@@ -3,10 +3,10 @@
 fastapi>=0.111.0
 uvicorn[standard]>=0.30.0
 
-# AI / Claude SDK – pinned to the current stable major to receive security and
+# AI / Gemini SDK – pinned to the current stable major to receive security and
 # bug-fix releases without manual intervention.  Bump the upper bound to 2.0.0
 # when the next major is released and tested.
-anthropic>=0.28.0,<1.0.0
+google-genai>=1.0.0,<2.0.0
 
 # Firebase / GCP
 firebase-admin>=6.5.0

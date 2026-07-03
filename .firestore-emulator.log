@@ -1,0 +1,25 @@
+Executing: /home/dgs-admin/google-cloud-sdk/platform/cloud-firestore-emulator/cloud_firestore_emulator start --host=localhost --port=8080 --database-mode=firestore-native --database-edition=standard
+[firestore] Jul 03, 2026 10:26:08 AM com.google.cloud.datastore.emulator.firestore.websocket.WebSocketServer start
+[firestore] INFO: Started WebSocket server on ws://localhost:43623
+[firestore] 
+[firestore] API endpoint: http://localhost:8080
+[firestore] Database Edition: STANDARD
+[firestore] Database Mode: CLOUD_FIRESTORE
+[firestore] 
+[firestore] If you are using a library that supports the FIRESTORE_EMULATOR_HOST environment variable, run:
+[firestore] 
+[firestore]    export FIRESTORE_EMULATOR_HOST=localhost:8080
+[firestore] 
+[firestore] If you are running a Firestore in Datastore Mode project, run:
+[firestore] 
+[firestore]    export DATASTORE_EMULATOR_HOST=localhost:8080
+[firestore] 
+[firestore] Note: Support for Datastore Mode is in preview. If you encounter any bugs please file at https://github.com/firebase/firebase-tools/issues.
+[firestore] Dev App Server is now running.
+[firestore] 
+[firestore] Jul 03, 2026 10:38:30 AM io.gapi.emulators.netty.HttpVersionRoutingHandler channelRead
+[firestore] INFO: Detected HTTP/2 connection.
+[firestore] Jul 03, 2026 10:38:30 AM io.grpc.netty.TcpMetrics loadEpollInfo
+[firestore] INFO: Epoll available during static init of TcpMetrics:false
+[firestore] Jul 03, 2026 10:40:44 AM io.gapi.emulators.netty.HttpVersionRoutingHandler channelRead
+[firestore] INFO: Detected HTTP/2 connection.

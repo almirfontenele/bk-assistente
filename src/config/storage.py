@@ -16,6 +16,7 @@ import os
 import threading
 from typing import Optional
 
+from google.auth.credentials import AnonymousCredentials
 from google.cloud import storage
 from google.cloud.storage import Bucket, Client
 
@@ -23,7 +24,10 @@ logger = logging.getLogger(__name__)
 
 _client: Optional[Client] = None
 _bucket: Optional[Bucket] = None
-_init_lock = threading.Lock()
+# RLock, not Lock: get_storage_bucket() acquires this lock and then calls
+# get_storage_client(), which acquires it again on the same thread when the
+# client isn't cached yet. A plain Lock would deadlock on that re-entry.
+_init_lock = threading.RLock()
 
 
 def get_storage_client() -> Client:
@@ -51,9 +55,11 @@ def get_storage_client() -> Client:
             logger.info("Storage: connecting to LOCAL emulator at %s", emulator_host)
             # Pass the endpoint via client_options only — do NOT mutate os.environ
             # as a side effect, since that can affect other libraries loaded in the
-            # same process.
+            # same process. Anonymous credentials skip the ADC / metadata-server
+            # lookup, which the emulator does not need anyway.
             _client = storage.Client(
                 project=project_id,
+                credentials=AnonymousCredentials(),
                 client_options={"api_endpoint": emulator_host},
             )
         else:

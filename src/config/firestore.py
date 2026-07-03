@@ -25,12 +25,27 @@ from typing import Optional
 
 import firebase_admin
 from firebase_admin import credentials, firestore
+from google.auth.credentials import AnonymousCredentials
 from google.cloud.firestore import Client
 
 logger = logging.getLogger(__name__)
 
 _app: Optional[firebase_admin.App] = None
 _init_lock = threading.Lock()
+
+
+class _EmulatorCredentials(credentials.Base):
+    """Firebase Admin credential that skips ADC entirely.
+
+    ``firebase_admin.initialize_app(options=...)`` without an explicit
+    ``credential`` still defaults internally to ``ApplicationDefault()``,
+    which triggers a real ADC/metadata-server lookup even when talking to
+    the local emulator. Supplying this credential instead makes the SDK use
+    anonymous, unauthenticated calls, which is what the emulator expects.
+    """
+
+    def get_credential(self) -> AnonymousCredentials:
+        return AnonymousCredentials()
 
 
 def _init_firebase_app() -> firebase_admin.App:
@@ -51,9 +66,9 @@ def _init_firebase_app() -> firebase_admin.App:
                 "Firestore: connecting to LOCAL emulator at %s",
                 os.environ["FIRESTORE_EMULATOR_HOST"],
             )
-            # Emulator does not validate credentials — initialise with no
-            # credentials so the SDK skips any ADC / metadata-server lookup.
-            cred = None
+            # Emulator does not validate credentials — use an anonymous
+            # credential so the SDK skips any ADC / metadata-server lookup.
+            cred = _EmulatorCredentials()
         else:
             cred_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
             if cred_path:
@@ -67,7 +82,7 @@ def _init_firebase_app() -> firebase_admin.App:
         try:
             _app = firebase_admin.get_app()
         except ValueError:
-            _app = firebase_admin.initialize_app(cred, {"projectId": project_id}) if cred else firebase_admin.initialize_app(options={"projectId": project_id})
+            _app = firebase_admin.initialize_app(cred, {"projectId": project_id})
 
     return _app
 

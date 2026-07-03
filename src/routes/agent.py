@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from src.agents.main_agent import MainAgent
 from src.auth import require_auth
-from src.config.claude import MODEL
+from src.config.gemini import MODEL
 
 logger = logging.getLogger(__name__)
 

@@ -1,0 +1,2 @@
+Emulate Docker CLI using podman. Create /etc/containers/nodocker to quiet msg.
+6dd20090fe442cc85a98306b6cc7025d18e20024044e0a5883500a82ed120f76

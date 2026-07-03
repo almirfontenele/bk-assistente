@@ -1,6 +1,6 @@
 """Storage sub-agent.
 
-:class:`StorageSubagent` wraps Claude tool-use to perform file operations
+:class:`StorageSubagent` wraps Gemini tool-use to perform file operations
 against Google Cloud Storage via :class:`~src.services.storage_service.StorageService`.
 """
 
@@ -10,9 +10,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
-from anthropic import Anthropic
-
-from src.config.claude import MODEL, MAX_TOKENS, TEMPERATURE
+from src.config.gemini import GeminiClient, MODEL, MAX_TOKENS, TEMPERATURE
 from src.services.storage_service import StorageService
 from src.tools.storage_tools import STORAGE_TOOLS
 
@@ -38,12 +36,12 @@ MAX_TOOL_ITERATIONS = 10
 
 
 class StorageSubagent:
-    """Claude-powered sub-agent for Cloud Storage operations.
+    """Gemini-powered sub-agent for Cloud Storage operations.
 
     Parameters
     ----------
     client:
-        Anthropic client.  Injected in tests.
+        Gemini client.  Injected in tests.
     service:
         :class:`~src.services.storage_service.StorageService` instance.
         Injected in tests.
@@ -51,12 +49,12 @@ class StorageSubagent:
 
     def __init__(
         self,
-        client: Optional[Anthropic] = None,
+        client: Optional[GeminiClient] = None,
         service: Optional[StorageService] = None,
     ) -> None:
-        from src.config.claude import client as default_client
+        from src.config.gemini import client as default_client
 
-        self._client: Anthropic = client or default_client
+        self._client: GeminiClient = client or default_client
         self._service: StorageService = service or StorageService()
 
     # ------------------------------------------------------------------

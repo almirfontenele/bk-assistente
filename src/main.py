@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="bk-assistente API",
     description=(
-        "AI-powered assistant backed by Claude, Firestore and Cloud Storage. "
+        "AI-powered assistant backed by Gemini, Firestore and Cloud Storage. "
         "Supports local emulators and GCP production environments.\n\n"
         "**Authentication**: All write endpoints require a `Bearer` token in the "
         "`Authorization` header.  Set `AUTH_DISABLED=true` (local dev only) to "

@@ -2,7 +2,7 @@
 
 :class:`MainAgent` receives free-text requests from callers and delegates work
 to :class:`~src.agents.firestore_subagent.FirestoreSubagent` and/or
-:class:`~src.agents.storage_subagent.StorageSubagent` via Claude tool-use.
+:class:`~src.agents.storage_subagent.StorageSubagent` via Gemini tool-use.
 """
 
 from __future__ import annotations
@@ -11,9 +11,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
-from anthropic import Anthropic
-
-from src.config.claude import MODEL, MAX_TOKENS, TEMPERATURE, SYSTEM_PROMPT
+from src.config.gemini import GeminiClient, MODEL, MAX_TOKENS, TEMPERATURE, SYSTEM_PROMPT
 from src.agents.firestore_subagent import FirestoreSubagent
 from src.agents.storage_subagent import StorageSubagent
 
@@ -83,7 +81,7 @@ class MainAgent:
     Parameters
     ----------
     client:
-        Anthropic client.  Injected in tests.
+        Gemini client.  Injected in tests.
     firestore_agent:
         :class:`FirestoreSubagent` instance.  Injected in tests.
     storage_agent:
@@ -92,13 +90,13 @@ class MainAgent:
 
     def __init__(
         self,
-        client: Optional[Anthropic] = None,
+        client: Optional[GeminiClient] = None,
         firestore_agent: Optional[FirestoreSubagent] = None,
         storage_agent: Optional[StorageSubagent] = None,
     ) -> None:
-        from src.config.claude import client as default_client
+        from src.config.gemini import client as default_client
 
-        self._client: Anthropic = client or default_client
+        self._client: GeminiClient = client or default_client
         self._firestore_agent: FirestoreSubagent = firestore_agent or FirestoreSubagent()
         self._storage_agent: StorageSubagent = storage_agent or StorageSubagent()
 
